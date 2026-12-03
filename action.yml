@@ -1,0 +1,156 @@
+name: "SkillGate"
+description: "Audit AI agent skill packages offline for portability, prompt-injection/shell hazards, cross-host compatibility, trial contracts, and provenance."
+branding:
+  icon: "shield"
+  color: "green"
+
+inputs:
+  target_dir:
+    description: "Path to the skill directory containing SKILL.md."
+    required: true
+  host:
+    description: "Target agent host convention profile (all, claude, codex, gemini, cursor)."
+    required: false
+    default: "all"
+  strict_network:
+    description: "Flag external HTTP(S) URLs outside allow_hosts or frontmatter allowed_hosts."
+    required: false
+    default: "false"
+  allow_hosts:
+    description: "Comma-separated allowed external hostnames when strict_network is true."
+    required: false
+    default: ""
+  fail_on_warning:
+    description: "Fail the gate when warnings such as >1000-line SKILL.md bloat are present."
+    required: false
+    default: "false"
+  trial:
+    description: "Optional path to trial contract JSON."
+    required: false
+    default: ""
+  trust_commands:
+    description: "Set to 'true' only if you explicitly trust executing trial contract commands."
+    required: false
+    default: "false"
+  manifest:
+    description: "Optional path to release manifest JSON."
+    required: false
+    default: ""
+  expected_commit:
+    description: "Expected 40- or 64-char lowercase Git commit SHA (required with manifest)."
+    required: false
+    default: ""
+  published_artifact:
+    description: "Optional path to downloaded release ZIP to compare against manifest SHA-256."
+    required: false
+    default: ""
+  out_dir:
+    description: "Optional NEW directory path to write report.json, report.md, report.html, and skillgate-badge.svg."
+    required: false
+    default: ""
+  python_version:
+    description: "Python version for setup-python."
+    required: false
+    default: "3.11"
+
+outputs:
+  exit_code:
+    description: "SkillGate process exit code (0=pass, 1=fail, 2=input error)."
+    value: ${{ steps.run_gate.outputs.exit_code }}
+  status:
+    description: "Audit status ('pass', 'fail', or 'error')."
+    value: ${{ steps.run_gate.outputs.status }}
+  package_sha256:
+    description: "Deterministic SHA-256 fingerprint of the audited skill package."
+    value: ${{ steps.run_gate.outputs.package_sha256 }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python_version }}
+
+    - name: Run SkillGate
+      id: run_gate
+      shell: python
+      env:
+        SG_ACTION_PATH: ${{ github.action_path }}
+        SG_TARGET_DIR: ${{ inputs.target_dir }}
+        SG_HOST: ${{ inputs.host }}
+        SG_STRICT_NETWORK: ${{ inputs.strict_network }}
+        SG_ALLOW_HOSTS: ${{ inputs.allow_hosts }}
+        SG_FAIL_ON_WARNING: ${{ inputs.fail_on_warning }}
+        SG_TRIAL: ${{ inputs.trial }}
+        SG_TRUST_COMMANDS: ${{ inputs.trust_commands }}
+        SG_MANIFEST: ${{ inputs.manifest }}
+        SG_EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+        SG_PUBLISHED_ARTIFACT: ${{ inputs.published_artifact }}
+        SG_OUT_DIR: ${{ inputs.out_dir }}
+      run: |
+        import json
+        import os
+        import subprocess
+        import sys
+
+        cmd = [
+            sys.executable,
+            "-B",
+            "-m",
+            "skillgate",
+            "check",
+            "--host",
+            os.environ["SG_HOST"],
+            "--format",
+            "json",
+        ]
+        if os.environ["SG_STRICT_NETWORK"].lower() == "true":
+            cmd.append("--strict-network")
+        for host in os.environ["SG_ALLOW_HOSTS"].replace(",", " ").split():
+            cmd.extend(["--allow-host", host])
+        if os.environ["SG_FAIL_ON_WARNING"].lower() == "true":
+            cmd.append("--fail-on-warning")
+        if os.environ["SG_TRIAL"]:
+            cmd.extend(["--trial", os.environ["SG_TRIAL"]])
+        if os.environ["SG_TRUST_COMMANDS"].lower() == "true":
+            cmd.append("--trust-commands")
+        if os.environ["SG_MANIFEST"]:
+            cmd.extend(["--manifest", os.environ["SG_MANIFEST"]])
+        if os.environ["SG_EXPECTED_COMMIT"]:
+            cmd.extend(["--expected-commit", os.environ["SG_EXPECTED_COMMIT"]])
+        if os.environ["SG_PUBLISHED_ARTIFACT"]:
+            cmd.extend(["--published-artifact", os.environ["SG_PUBLISHED_ARTIFACT"]])
+        if os.environ["SG_OUT_DIR"]:
+            cmd.extend(["--out", os.environ["SG_OUT_DIR"]])
+        cmd.extend(["--", os.environ["SG_TARGET_DIR"]])
+
+        env = dict(os.environ)
+        pp = env.get("PYTHONPATH", "")
+        action_path = os.environ["SG_ACTION_PATH"]
+        env["PYTHONPATH"] = f"{action_path}{os.pathsep}{pp}" if pp else action_path
+
+        proc = subprocess.run(cmd, env=env, capture_output=True, text=True)
+        if proc.stdout:
+            print(proc.stdout)
+        if proc.stderr:
+            print(proc.stderr, file=sys.stderr)
+
+        status = "error"
+        pkg_sha = ""
+        if proc.returncode in (0, 1) and proc.stdout:
+            try:
+                report = json.loads(proc.stdout)
+                status = str(report.get("status", "error"))
+                pkg_sha = str(report.get("package_sha256", ""))
+            except ValueError:
+                pass
+
+        gh_out = os.environ.get("GITHUB_OUTPUT")
+        if gh_out:
+            with open(gh_out, "a", encoding="utf-8") as fh:
+                fh.write(f"exit_code={proc.returncode}\n")
+                fh.write(f"status={status}\n")
+                fh.write(f"package_sha256={pkg_sha}\n")
+
+        sys.exit(proc.returncode)
