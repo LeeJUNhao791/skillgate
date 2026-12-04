@@ -8,6 +8,8 @@
 
 **The `cargo publish --dry-run` for AI Agent Skills**: audit portability, prompt-injection and shell hazards, cross-host compatibility, trial contracts, and release provenance in one offline, zero-dependency Python 3.11+ command.
 
+![SkillGate 15-second terminal demo auditing clean-skill vs poisoned-skill](docs/assets/skillgate-demo.gif)
+
 ![SkillGate offline PASS vs FAIL audit comparison across Pack, Poison, Host, Trial, and Provenance gates](docs/assets/skillgate-demo.svg)
 
 *Synthetic illustrative examples: `examples/clean-skill` passes static gates (`exit 0`), while `examples/poisoned-skill` blocks sibling escapes, hidden bidirectional Unicode, pipe-to-shell commands, unpinned installers, hardcoded local paths, redacted secret prefixes, and host mismatches (`exit 1`).*

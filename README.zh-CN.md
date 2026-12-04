@@ -8,6 +8,8 @@
 
 **AI Agent Skill 生态的 `cargo publish --dry-run`**：纯 Python 3.11+ 标准库、零第三方依赖、完全离线，一键审计技能包的可移植性、提示词注入与命令注入隐患、跨宿主兼容性、试运行契约与发布溯源清单。
 
+![SkillGate 15 秒终端实机演示（clean-skill 与 poisoned-skill 门禁对比）](docs/assets/skillgate-demo.gif)
+
 ![SkillGate 离线 PASS 与 FAIL 对比示意图（涵盖 Pack、Poison、Host、Trial、Provenance 五道门禁）](docs/assets/skillgate-demo.svg)
 
 *合成示例：`examples/clean-skill` 通过全部静态门禁（退出码 `0`），`examples/poisoned-skill` 拦截父目录逃逸、隐藏双向 Unicode、`curl | sh` 管道执行、未锁版本安装、硬编码本机路径、密钥前缀（自动脱敏）及宿主命名不一致（退出码 `1`）。*
