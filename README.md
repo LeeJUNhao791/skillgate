@@ -3,10 +3,12 @@
 [English](README.md) · [简体中文](README.zh-CN.md)
 
 [![CI](https://github.com/LeeJUNhao791/skillgate/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/skillgate/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/skillgate?include_prereleases)](https://github.com/LeeJUNhao791/skillgate/releases)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/skillgate)](https://github.com/LeeJUNhao791/skillgate/releases/latest)
 [![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **The `cargo publish --dry-run` for AI Agent Skills**: audit portability, prompt-injection and shell hazards, cross-host compatibility, trial contracts, and release provenance in one offline, zero-dependency Python 3.11+ command.
+
+> Stable release [**v0.1.0**](https://github.com/LeeJUNhao791/skillgate/releases/tag/v0.1.0): GitHub tag `v0.1.0` matches `pyproject.toml` `0.1.0`; `skillgate --version` prints `skillgate 0.1.0` (`pip install skillgate` once published to PyPI). See [CHANGELOG.md](CHANGELOG.md).
 
 ![SkillGate 15-second terminal demo auditing clean-skill vs poisoned-skill](docs/assets/skillgate-demo.gif)
 
@@ -16,7 +18,7 @@
 
 ## 15-Second Quickstart
 
-Requires **Python 3.11+** with **zero third-party dependencies** for the core CLI and test suite. Run directly from the repository root (no installation needed):
+Requires **Python 3.11+** with **zero third-party dependencies** for the core CLI and test suite. Run directly from the repository root (or `pip install --no-deps -e .`; `pip install skillgate` once published):
 
 ```sh
 # 1. Self-audit SkillGate's own portable skill (PASS -> exit 0)
@@ -71,7 +73,7 @@ Use the composite action in CI workflows to gate pull requests touching agent sk
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: LeeJUNhao791/skillgate@v0.1.0-preview.1
+- uses: LeeJUNhao791/skillgate@v0.1.0
   with:
     target_dir: skills/my-skill
     strict_network: "true"

@@ -225,6 +225,14 @@ class CliReportAndMcpTests(unittest.TestCase):
         reqs = (REPO_ROOT / "requirements-mcp.txt").read_text(encoding="utf-8").strip()
         self.assertEqual(reqs, "mcp==2.3.0")
 
+    def test_version_flag_matches_package_version(self) -> None:
+        import skillgate
+
+        proc = _run_cli("--version")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(proc.stdout.strip(), f"skillgate {skillgate.__version__}")
+        self.assertEqual(skillgate.__version__, "0.1.0")
+
 
 if __name__ == "__main__":
     unittest.main()

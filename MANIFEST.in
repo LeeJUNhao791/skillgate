@@ -1,0 +1,6 @@
+include LICENSE README.md README.zh-CN.md CHANGELOG.md action.yml server.py requirements-mcp.txt
+include docs/assets/skillgate-demo.svg
+recursive-include examples *
+recursive-include skills *
+recursive-include tests *.py
+global-exclude __pycache__ *.py[cod]

@@ -3,10 +3,12 @@
 [English](README.md) · [简体中文](README.zh-CN.md)
 
 [![CI](https://github.com/LeeJUNhao791/skillgate/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/skillgate/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/skillgate?include_prereleases)](https://github.com/LeeJUNhao791/skillgate/releases)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/skillgate)](https://github.com/LeeJUNhao791/skillgate/releases/latest)
 [![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **AI Agent Skill 生态的 `cargo publish --dry-run`**：纯 Python 3.11+ 标准库、零第三方依赖、完全离线，一键审计技能包的可移植性、提示词注入与命令注入隐患、跨宿主兼容性、试运行契约与发布溯源清单。
+
+> 稳定版 [**v0.1.0**](https://github.com/LeeJUNhao791/skillgate/releases/tag/v0.1.0)：GitHub 标签 `v0.1.0` 与 `pyproject.toml` 中的 `0.1.0` 一致；`skillgate --version` 输出 `skillgate 0.1.0`（发布至 PyPI 后可通过 `pip install skillgate` 安装）。参见 [CHANGELOG.md](CHANGELOG.md)。
 
 ![SkillGate 15 秒终端实机演示（clean-skill 与 poisoned-skill 门禁对比）](docs/assets/skillgate-demo.gif)
 
@@ -16,7 +18,7 @@
 
 ## 15 秒快速体验
 
-核心 CLI 与测试套件仅依赖 **Python 3.11+ 标准库**，无需安装任何第三方包或联网，直接在仓库根目录运行：
+核心 CLI 与测试套件仅依赖 **Python 3.11+ 标准库**，无需安装任何第三方包或联网，直接在仓库根目录运行（或执行 `pip install --no-deps -e .`；发布至 PyPI 后可执行 `pip install skillgate`）：
 
 ```sh
 # 1. 自检 SkillGate 自带的便携式 Skill（PASS -> 退出码 0）
@@ -71,7 +73,7 @@ python -B -m skillgate check <target_dir>
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: LeeJUNhao791/skillgate@v0.1.0-preview.1
+- uses: LeeJUNhao791/skillgate@v0.1.0
   with:
     target_dir: skills/my-skill
     strict_network: "true"

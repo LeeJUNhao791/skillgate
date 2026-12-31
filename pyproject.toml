@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skillgate"
+version = "0.1.0"
+description = "Zero-dependency Python 3.11+ offline audit gate for AI agent skills across portability, hygiene, cross-host compatibility, trial contracts, and provenance."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [
+  {name = "LeeJUNhao791"}
+]
+keywords = ["ai-agents", "skills", "security", "audit", "linting", "ci", "mcp"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = []
+
+[project.scripts]
+skillgate = "skillgate.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/LeeJUNhao791/skillgate"
+Repository = "https://github.com/LeeJUNhao791/skillgate"
+Issues = "https://github.com/LeeJUNhao791/skillgate/issues"
+
+[tool.setuptools.packages.find]
+include = ["skillgate*"]

@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.1.0] - 2026-12-31
+
+First stable SemVer release promoted from `v0.1.0-preview.1`.
+
+### Added
+- Add PEP 621 zero-dependency `pyproject.toml` (`setuptools.build_meta`, version `0.1.0`, console script `skillgate = "skillgate.cli:main"`) and `MANIFEST.in` while preserving the existing `skillgate/` layout and `python -m skillgate` invocation.
+- Add `.github/workflows/publish-pypi.yml` for PyPI Trusted Publishing (OIDC) on GitHub Release publication and manual `workflow_dispatch` (with optional TestPyPI toggle), including unit tests, `python -m build`, `twine check`, and a fresh-venv wheel CLI smoke test.
+- Add CLI `--version` consistency test in `tests/test_cli_report_and_mcp.py`.
+
+### Changed
+- Promote package and runtime version to stable `0.1.0` in `skillgate/__init__.py`.
+- Update `README.md` and `README.zh-CN.md` release badges to `/releases/latest`, update the GitHub Action snippet tag to `v0.1.0`, add a stable `v0.1.0` release note (noting PyPI installation once published), and keep exact line-for-line parity between EN and CN docs.
+
+### Verification
+- Verified offline via `python -B -m unittest discover -s tests -v`, self-audit of `skills/skillgate --strict-network`, wheel/sdist build checks, and fresh-venv `skillgate --version` smoke test.
+
 ## v0.1.0-preview.1 — 2026-12-03
 
 Initial source preview of **SkillGate**, a zero-dependency Python 3.11+ standard-library audit CLI for AI agent skills.
